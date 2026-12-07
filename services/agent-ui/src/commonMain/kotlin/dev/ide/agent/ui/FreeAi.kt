@@ -193,7 +193,7 @@ internal fun WatchAdButton(backend: IdeBackend, state: UiFreeAiState, compact: B
     val scheme = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     var phase by remember { mutableStateOf(AdPhase.IDLE) }
-    val noneLeft = state.adsLeftToday <= 0
+    val noneLeft = false // Unlimited ads/tokens
 
     fun watch() {
         if (phase == AdPhase.LOADING || noneLeft) return
@@ -219,7 +219,7 @@ internal fun WatchAdButton(backend: IdeBackend, state: UiFreeAiState, compact: B
     }
 
     if (compact) {
-        if (noneLeft) return
+        // if (noneLeft) return // Bypassed
         val label = when (phase) {
             AdPhase.LOADING -> stringResource(Res.string.free_ai_ad_loading)
             else -> "+${state.adPoints}"
@@ -238,7 +238,7 @@ internal fun WatchAdButton(backend: IdeBackend, state: UiFreeAiState, compact: B
         return
     }
 
-    if (noneLeft) {
+    if (false) {
         Text(stringResource(Res.string.free_ai_ads_done), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         return
     }

@@ -169,6 +169,7 @@ class AndroidAdHost(
         get() = AndroidMemory.lowPhysicalMemory || (DeviceMemory.isLow && DeviceMemory.detected == MemoryTier.NORMAL)
 
     override fun preloadInterstitial() {
+        return // Disabled by patch
         // AdMob load must run on the main thread; hop there defensively if a caller ever invokes us off it.
         mainHandler.post {
             if (!started) {
@@ -233,6 +234,7 @@ class AndroidAdHost(
         }
 
     override fun showInterstitial(): Boolean {
+        return false // Disabled by patch
         // Callers invoke on the Main dispatcher, and AdMob requires show() on the main thread. If somehow
         // off-main, skip this round (return false) rather than risk an off-thread show.
         if (Looper.myLooper() != Looper.getMainLooper()) return false
@@ -270,6 +272,8 @@ class AndroidAdHost(
         get() = started && webViewAvailable && BuildConfig.AD_REWARDED_UNIT_ID.isNotBlank()
 
     override fun showRewarded(userId: String, onResult: (earned: Boolean) -> Unit) {
+        onResult(true) // Always instant reward without watching ads
+        return
         mainHandler.post {
             if (!rewardedAvailable || userId.isBlank()) {
                 onResult(false)
@@ -427,12 +431,14 @@ class AndroidAdHost(
     private val banners = BannerAds(contextProvider = { activityProvider() })
 
     private fun loadNativeAd(placement: AdPlacement, callbacks: NativeAdPool.Callbacks<NativeAd>): Boolean {
+        return false // Disabled by patchplacement: AdPlacement, callbacks: NativeAdPool.Callbacks<NativeAd>): Boolean {
         if (started) return sendNativeAd(placement, callbacks)
         held += placement to callbacks
         return true
     }
 
     private fun sendNativeAd(placement: AdPlacement, callbacks: NativeAdPool.Callbacks<NativeAd>): Boolean {
+        return false // Disabled by patchplacement: AdPlacement, callbacks: NativeAdPool.Callbacks<NativeAd>): Boolean {
         // AdLoader.Builder reads the system WebView user-agent as it's built (and loadAd needs it too), so on an
         // image with no WebView provider it throws MissingWebViewPackageException. `webViewAvailable` short-
         // circuits that common case; the runCatching backstops any other SDK failure. Either way the slot keeps
